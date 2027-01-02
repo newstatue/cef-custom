@@ -1,0 +1,4 @@
+[submodule "cef"]
+	path = cef
+	url = https://github.com/chromiumembedded/cef.git
+	ignore = all

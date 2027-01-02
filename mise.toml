@@ -1,0 +1,36 @@
+[env]
+HTTP_PROXY = "http://127.0.0.1:7890"
+HTTPS_PROXY = "http://127.0.0.1:7890"
+DEPOT_TOOLS_UPDATE = "0"
+SCCACHE_CACHE_SIZE = "20G"
+# Dawn 自带的 Go 跟 mise 全局 GOROOT 版本不一致，unset 掉
+GOROOT = false
+GOBIN = false
+
+[tools]
+python = "3.11"
+sccache = "latest"
+
+[tasks.patch]
+description = "把 patches/*.patch 应用到 8078 构建分支"
+run = "python scripts/cef.py patch"
+
+# macOS 需要完整 Xcode；Windows 需要 VS 2022 C++ 桌面开发 + Windows 11 SDK 10.0.28000.0
+[tasks.cef-build]
+description = "构建打过补丁的 CEF 156.0.30（macOS arm64 / Windows x64）"
+run = "python scripts/cef.py build"
+
+# 只增量编译
+[tasks.cef-compile]
+description = "增量编译 CEF"
+run = "python scripts/cef.py compile"
+
+# 按 scripts/cef.py 顶部 PLATFORM_SOURCES 决定各平台用 custom 还是 official
+[tasks.cef-package]
+description = "打包 minimal tar.bz2 并生成 index.json"
+run = "python scripts/cef.py package"
+
+# 上传到同一个 GitHub Release（tag: cef-156.0.30），需要 gh 登录
+[tasks.cef-publish]
+description = "发布 index.json 和各平台包到 GitHub Release"
+run = "python scripts/cef.py publish"
