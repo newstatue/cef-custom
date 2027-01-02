@@ -1,0 +1,29 @@
+diff --git a/libcef/browser/context.cc b/libcef/browser/context.cc
+index b6833a7..0c306df 100644
+--- a/libcef/browser/context.cc
++++ b/libcef/browser/context.cc
+@@ -74,17 +74,17 @@ void InitCrashReporter() {
+ #endif  // BUILDFLAG(IS_WIN)
+ 
+ bool GetColor(const cef_color_t cef_in, bool is_windowless, SkColor* sk_out) {
+-  // Windowed browser colors must be fully opaque.
+-  if (!is_windowless && CefColorGetA(cef_in) != SK_AlphaOPAQUE) {
+-    return false;
+-  }
+-
+-  // Windowless browser colors may be fully transparent.
+-  if (is_windowless && CefColorGetA(cef_in) == SK_AlphaTRANSPARENT) {
++  // Windowed and windowless browser colors may be fully transparent.
++  if (CefColorGetA(cef_in) == SK_AlphaTRANSPARENT) {
+     *sk_out = SK_ColorTRANSPARENT;
+     return true;
+   }
+ 
++  // Windowed browser colors must otherwise be fully opaque.
++  if (!is_windowless && CefColorGetA(cef_in) != SK_AlphaOPAQUE) {
++    return false;
++  }
++
+   // Ignore the alpha component.
+   *sk_out = SkColorSetRGB(CefColorGetR(cef_in), CefColorGetG(cef_in),
+                           CefColorGetB(cef_in));
